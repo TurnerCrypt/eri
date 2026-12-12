@@ -81,4 +81,14 @@ src/components/Guilloche.tsx        banknote-style pattern drawn from the finger
 
 ## Screenshots
 
-_Add 2 to 4 screenshots or GIFs here: the home page, a statement, the anchor step, and the verify page._
+**Home.** Connect a wallet or paste an address, pick a period.
+
+![Eri's home page: "Proof of income, in naira", with the statement form](docs/screenshots/1-home.jpg)
+
+**A statement.** Every incoming payment is read from Solana and priced in naira with CoinGecko at the hour it arrived. The panel on the right anchors it on Solana.
+
+![A six-month statement: ₦244,077.49 received in USDC, a month-by-month chart and each payment with its naira rate](docs/screenshots/2-statement.png)
+
+**On a phone.** The same statement, and the verify page a landlord or bank sees after scanning the QR code: the statement is rebuilt from the blockchain and checked against the anchor.
+
+<p align="center"><img src="docs/screenshots/3-phone.jpg" width="600" alt="On a phone: a statement, and the verify page saying the statement is genuine, with a Verified on Solana stamp"></p>
