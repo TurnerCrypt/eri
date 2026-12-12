@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+/*
+  Eri design tokens.
+  Green light through frosted glass on a pale mist page; a white paper statement inside it;
+  the violet of a Nigerian office rubber stamp for the one thing that matters: verified.
+*/
+:root {
+  --mist: #eef3f0;
+  --sheet: #ffffff;
+  --ink: #0f2a1f;
+  --ink-soft: #5b6f66;
+  --rule: #d6dfda;
+  --naira: #0b6b45;
+  --naira-deep: #063d28;
+  --naira-field: #0e4a33;
+  --mint: #bfe8cf;
+  --guilloche: #9cc2ae;
+  --stamp: #5a3ea6;
+  --alarm: #a8321f;
+  --alarm-soft: #ffd2c7;
+  --night: #06110c;
+  --on-dark: #f2f7f4;
+  --on-dark-soft: #b5c9bf;
+  --glass: rgb(255 255 255 / 0.1);
+  --glass-edge: rgb(255 255 255 / 0.22);
+  --glass-light: rgb(238 243 240 / 0.86);
+
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+@theme inline {
+  --color-mist: var(--mist);
+  --color-paper: var(--mist);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-naira: var(--naira);
+  --color-naira-deep: var(--naira-deep);
+  --color-mint: var(--mint);
+  --color-guilloche: var(--guilloche);
+  --color-stamp: var(--stamp);
+  --color-alarm: var(--alarm);
+  --color-alarm-soft: var(--alarm-soft);
+  --color-night: var(--night);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-soft: var(--on-dark-soft);
+  --font-sans: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+html {
+  background: var(--mist);
+  color: var(--ink);
+}
+body {
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Display type: regular weight, tight, large. */
+.display {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+.figures {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* Kept for the statement document's older class names. */
+.wide,
+.narrow {
+  font-variation-settings: normal;
+}
+
+:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+/* ---------- The green light field ---------- */
+.field {
+  background:
+    radial-gradient(60% 70% at 78% 22%, rgb(191 232 207 / 0.75), transparent 60%),
+    radial-gradient(55% 60% at 12% 95%, rgb(11 107 69 / 0.95), transparent 70%),
+    radial-gradient(40% 40% at 55% 55%, rgb(47 143 99 / 0.55), transparent 70%),
+    linear-gradient(160deg, var(--naira-field), var(--naira-deep));
+}
+/* Vertical ribbed glass, fading out to the right. */
+.ribs {
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 7px);
+  mask-image: linear-gradient(90deg, #000 0%, #000 35%, transparent 70%);
+}
+.grain {
+  background-image: var(--grain);
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+/* Concentric glass rings: the stand-in until hero-coin.png arrives. */
+.rings {
+  background: repeating-radial-gradient(circle at center, rgb(255 255 255 / 0.16) 0 1px, transparent 1px 26px);
+  mask-image: radial-gradient(circle at center, #000 25%, transparent 68%);
+}
+
+/* ---------- Glass ---------- */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+.glass-light {
+  background: var(--glass-light);
+  border: 1px solid rgb(255 255 255 / 0.8);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* A light beam from the top right, for the dark band. */
+.beam {
+  background:
+    radial-gradient(35% 55% at 82% 0%, rgb(220 240 230 / 0.28), transparent 70%),
+    radial-gradient(25% 35% at 90% 5%, rgb(255 255 255 / 0.18), transparent 70%),
+    var(--night);
+}
+
+/* Faint drafting grid on the page around the frame. */
+.page-grid {
+  background-image:
+    linear-gradient(to right, rgb(15 42 31 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 42 31 / 0.06) 1px, transparent 1px);
+  background-size: 50% 100%, 100% 420px;
+  background-position: center top;
+}
+
+/* ---------- Controls ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-weight: 500;
+  transition: transform 160ms ease, background-color 160ms ease, opacity 160ms ease;
+}
+.pill:active {
+  transform: scale(0.98);
+}
+.pill-white {
+  background: #fff;
+  color: var(--ink);
+}
+.pill-white:hover {
+  background: var(--mint);
+}
+.pill-ink {
+  background: var(--ink);
+  color: #fff;
+}
+.pill-ink:hover {
+  background: var(--naira-deep);
+}
+.pill-glass {
+  background: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  color: #fff;
+}
+.pill-glass:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+
+.wallet-adapter-button-trigger {
+  font-family: inherit !important;
+  font-weight: 500 !important;
+  height: 44px !important;
+  border-radius: 999px !important;
+  background: var(--ink) !important;
+  padding: 0 1.25rem !important;
+  white-space: nowrap !important;
+}
+.on-glass .wallet-adapter-button-trigger {
+  background: rgb(255 255 255 / 0.14) !important;
+  border: 1px solid rgb(255 255 255 / 0.28) !important;
+}
+
+/* ---------- Motion: one entrance, one stamp ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .rise-2 {
+    animation-delay: 120ms;
+  }
+  .rise-3 {
+    animation-delay: 240ms;
+  }
+  .float {
+    animation: float 9s ease-in-out infinite;
+  }
+  .stamp-land {
+    animation: stamp-land 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+
+/* The rubber stamp. */
+.stamp {
+  color: var(--stamp);
+  border: 3px double currentColor;
+  border-radius: 6px;
+  transform: rotate(-4deg);
+}
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .sheet {
+    box-shadow: none !important;
+    border: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  .sheet tr {
+    break-inside: avoid;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Deeper frosted glass for the form: whatever sits behind it melts into a soft glow. */
+.glass-deep {
+  background: rgb(6 40 27 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 40px 80px -40px rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
