@@ -203,8 +203,8 @@ export function StatementView() {
           </Link>
         </nav>
       </header>
-      <div className="mx-auto grid max-w-[1180px] gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div>
+      <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0">
           {loading && <Reading wallet={wallet} progress={progress} />}
           {error && !loading && (
             <div className="mx-auto max-w-[560px] rounded-[24px] border border-alarm/40 bg-sheet p-8">

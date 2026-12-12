@@ -34,12 +34,12 @@ export function StatementSheet({
   return (
     <article className="sheet mx-auto w-full max-w-[860px] overflow-hidden rounded-[24px] bg-sheet shadow-[0_1px_0_var(--rule),0_40px_80px_-40px_rgba(15,42,31,0.35)]">
       {/* Masthead */}
-      <header className="flex items-start justify-between gap-6 px-8 pt-8 sm:px-12 sm:pt-10">
+      <header className="flex flex-col gap-4 px-5 pt-8 sm:flex-row sm:items-start sm:justify-between sm:gap-6 sm:px-12 sm:pt-10">
         <div>
           <Wordmark className="text-naira" />
           <h1 className="mt-2 text-[15px] text-ink-soft">Statement of crypto income, in naira</h1>
         </div>
-        <dl className="figures text-right text-[13px] leading-6">
+        <dl className="figures text-[13px] leading-6 sm:text-right">
           <div>
             <dt className="inline text-ink-soft">Period </dt>
             <dd className="inline">
@@ -54,7 +54,7 @@ export function StatementSheet({
       </header>
 
       {/* The denomination band */}
-      <section className="relative mt-8 overflow-hidden border-y border-guilloche/60 bg-[#f1f7f3] px-8 py-8 sm:px-12">
+      <section className="relative mt-8 overflow-hidden border-y border-guilloche/60 bg-[#f1f7f3] px-5 py-8 sm:px-12">
         <Guilloche seed={s.digest} className="absolute inset-0 h-full w-full text-guilloche/70" />
         <div className="relative">
           <p className="text-[14px] text-ink-soft">Total received</p>
@@ -69,8 +69,8 @@ export function StatementSheet({
       </section>
 
       {/* Holder */}
-      <section className="grid gap-6 px-8 py-6 text-[14px] sm:grid-cols-[1fr_auto] sm:px-12">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-6 px-5 py-6 text-[14px] sm:grid-cols-[minmax(0,1fr)_auto] sm:px-12">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 sm:gap-x-6">
           <dt className="text-ink-soft">Account holder</dt>
           <dd>{holderName?.trim() || <span className="text-ink-soft">Not stated</span>}</dd>
           <dt className="text-ink-soft">Solana wallet</dt>
@@ -105,10 +105,10 @@ export function StatementSheet({
       </section>
 
       {/* Monthly bars */}
-      <section className="px-8 sm:px-12" aria-label="Income by month">
-        <div className="flex h-28 items-end gap-2 border-b border-rule">
+      <section className="px-5 sm:px-12" aria-label="Income by month">
+        <div className="flex h-28 items-end gap-1 border-b border-rule sm:gap-2">
           {t.months.map((m) => (
-            <div key={m.month} className="flex h-full max-w-[72px] flex-1 flex-col justify-end" title={`${fmtMonth(m.month)}: ${fmtNgn(m.ngn)}`}>
+            <div key={m.month} className="flex h-full max-w-[72px] min-w-0 flex-1 flex-col justify-end" title={`${fmtMonth(m.month)}: ${fmtNgn(m.ngn)}`}>
               <div
                 className="w-full rounded-t-[3px] bg-naira"
                 style={{ height: `${Math.max(m.ngn > 0 ? 3 : 0, (m.ngn / max) * 100)}%` }}
@@ -116,9 +116,13 @@ export function StatementSheet({
             </div>
           ))}
         </div>
-        <div className="figures mt-1 flex gap-2 text-[11px] text-ink-soft">
-          {t.months.map((m) => (
-            <span key={m.month} className="max-w-[72px] flex-1 text-center">
+        <div className="figures mt-1 flex gap-1 text-[10px] text-ink-soft sm:gap-2 sm:text-[11px]">
+          {t.months.map((m, i) => (
+            // On a phone a long period labels every other month, so the labels fit.
+            <span
+              key={m.month}
+              className={`min-w-0 max-w-[72px] flex-1 text-center ${t.months.length > 7 && i % 2 ? "max-sm:invisible" : ""}`}
+            >
               {fmtMonth(m.month)}
             </span>
           ))}
@@ -126,7 +130,7 @@ export function StatementSheet({
       </section>
 
       {/* Payments */}
-      <section className="px-8 pt-8 sm:px-12">
+      <section className="px-5 pt-8 sm:px-12">
         <h2 className="text-[15px] font-semibold">Payments received</h2>
         <PaymentTable items={counted} />
         {counted.length === 0 && (
@@ -143,7 +147,7 @@ export function StatementSheet({
       </section>
 
       {/* Verification */}
-      <footer className="mt-10 grid gap-8 border-t border-rule px-8 py-8 text-[13px] leading-6 text-ink-soft sm:grid-cols-[1fr_auto] sm:px-12">
+      <footer className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 border-t border-rule px-5 py-8 text-[13px] leading-6 text-ink-soft sm:grid-cols-[minmax(0,1fr)_auto] sm:px-12">
         <div className="max-w-[62ch]">
           <p>
             Each payment is read from the Solana blockchain and links to its transaction. Naira values use the{" "}
@@ -194,7 +198,7 @@ function PaymentTable({ items, muted }: { items: StatementItem[]; muted?: boolea
             <th className="py-2 pr-3 font-medium">Date (WAT)</th>
             <th className="py-2 pr-3 font-medium">From</th>
             <th className="py-2 pr-3 text-right font-medium">Received</th>
-            <th className="py-2 pr-3 text-right font-medium">Rate</th>
+            <th className="py-2 pr-3 text-right font-medium max-sm:hidden">Rate</th>
             <th className="py-2 text-right font-medium">Naira value</th>
           </tr>
         </thead>
@@ -205,13 +209,13 @@ function PaymentTable({ items, muted }: { items: StatementItem[]; muted?: boolea
                 <a className="hover:underline" href={txUrl(i.signature)} title="Open transaction">
                   {fmtDate(i.blockTime)}
                 </a>
-                <span className="ml-2 text-ink-soft">{fmtTime(i.blockTime)}</span>
+                <span className="block text-ink-soft sm:ml-2 sm:inline">{fmtTime(i.blockTime)}</span>
               </td>
               <td className="py-2 pr-3">{i.from ? short(i.from) : "Unknown"}</td>
               <td className="py-2 pr-3 text-right whitespace-nowrap">
                 {fmtAmount(i.amount)} {i.symbol}
               </td>
-              <td className="py-2 pr-3 text-right whitespace-nowrap text-ink-soft">
+              <td className="py-2 pr-3 text-right whitespace-nowrap text-ink-soft max-sm:hidden">
                 {i.priceNgn != null ? fmtNgn(i.priceNgn) : "No price"}
               </td>
               <td className="py-2 text-right whitespace-nowrap">{i.valueNgn != null ? fmtNgn(i.valueNgn) : "–"}</td>
