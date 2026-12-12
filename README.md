@@ -4,7 +4,7 @@
 
 Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API × Solana), Consumer Apps track.
 
-> Live app: _add your deployed URL_  
+> Live app: https://eri-two.vercel.app  
 > Demo video: _add your video link_
 
 ## The problem
