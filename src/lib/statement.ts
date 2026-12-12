@@ -1,7 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { scanIncoming } from "./solana";
-import { ngnSeries, nearest, poolUsdPrice, resolveToken, type PriceSource } from "./coingecko";
+import { scanIncoming, type ScanOptions } from "./solana";
+import { HAS_CG_KEY, ngnSeries, nearest, poolUsdPrice, resolveToken, type PriceSource } from "./coingecko";
+import { onWait } from "./waits";
 import { KNOWN_MINTS } from "./mints";
 import type { Statement, StatementItem, StatementParams } from "./types";
 
@@ -29,8 +30,19 @@ export function digestOf(p: StatementParams, items: Pick<StatementItem, "signatu
   return createHash("sha256").update(lines.join("\n")).digest("hex");
 }
 
-export async function buildStatement(p: StatementParams): Promise<Statement> {
-  const scan = await scanIncoming(p.wallet, p.from, p.to, p.mints);
+export async function buildStatement(p: StatementParams, opts: ScanOptions = {}): Promise<Statement> {
+  // Tell the page whenever Solana or CoinGecko asks Eri to pause, so it never looks frozen.
+  const stop = onWait((source, seconds) => opts.onProgress?.({ phase: "waiting", source, seconds }));
+  try {
+    return await build(p, opts);
+  } finally {
+    stop();
+  }
+}
+
+async function build(p: StatementParams, opts: ScanOptions): Promise<Statement> {
+  const scan = await scanIncoming(p.wallet, p.from, p.to, p.mints, opts);
+  opts.onProgress?.({ phase: "pricing" });
   const excluded = new Set(p.exclude);
   const transfers = scan.transfers.filter((t) => !(t.from && excluded.has(t.from)));
 
@@ -60,7 +72,7 @@ export async function buildStatement(p: StatementParams): Promise<Statement> {
         priceNgn = pt[1];
         source = { kind: "coin", coinId: info.coinId, at: pt[0] };
       }
-    } else if (poolLookups < 40) {
+    } else if (poolLookups < (HAS_CG_KEY ? 40 : 8)) {
       poolLookups++;
       const pool = await poolUsdPrice(t.mint, t.blockTime);
       const fx = nearest(usdcNgn, ms);

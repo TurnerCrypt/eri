@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
@@ -23,6 +23,14 @@ export function StartForm() {
   const [months, setMonths] = useState(6);
   const [error, setError] = useState<string | null>(null);
   const [going, setGoing] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  // "Check another wallet" lands here: put the cursor in the address field.
+  useEffect(() => {
+    if (window.location.hash !== "#build" || !input.current) return;
+    input.current.focus({ preventScroll: true });
+    input.current.select();
+  }, []);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,6 +57,7 @@ export function StartForm() {
         Solana wallet address
       </label>
       <input
+        ref={input}
         id="wallet"
         value={wallet}
         onChange={(e) => {

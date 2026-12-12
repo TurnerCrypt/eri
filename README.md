@@ -56,6 +56,8 @@ npm run dev
 
 Open http://localhost:3000, paste any Solana wallet that receives USDC, and build a statement. To anchor, connect that wallet with a little SOL for the fee.
 
+**Busy wallets need your own Solana RPC.** With `SOLANA_RPC_URL` empty, Eri uses Solana's free public server, which allows only a handful of transaction reads a minute from one address. A wallet with a few payments builds in seconds; one with hundreds of transactions takes minutes or stops with a message asking for a shorter period. A free [Helius](https://www.helius.dev) RPC URL in `SOLANA_RPC_URL` removes that limit. Either way, the statement page shows live progress: accounts checked, transactions read, and any pause Solana asks for.
+
 ## Project layout
 
 ```

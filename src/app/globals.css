@@ -170,6 +170,24 @@ body {
 .pill-ink:hover {
   background: var(--naira-deep);
 }
+.pill-sm {
+  height: 44px;
+  padding: 0 1.1rem;
+}
+/* On phones an icon-and-label pill keeps only its icon (the label stays for screen readers). */
+@media (max-width: 639px) {
+  .pill-collapse {
+    width: 44px;
+    padding: 0;
+  }
+}
+.pill-line {
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+.pill-line:hover {
+  background: var(--sheet);
+}
 .pill-glass {
   background: rgb(255 255 255 / 0.12);
   border: 1px solid rgb(255 255 255 / 0.28);

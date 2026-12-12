@@ -1,5 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 import { buildStatement, MAX_EXCLUDED, MAX_RANGE_DAYS } from "@/lib/statement";
+import { streamJob } from "@/lib/ndjson";
 import type { StatementParams } from "@/lib/types";
 
 export const maxDuration = 300;
@@ -38,10 +39,16 @@ export function parseParams(q: URLSearchParams): StatementParams | string {
 }
 
 export async function GET(req: Request) {
-  const p = parseParams(new URL(req.url).searchParams);
+  const q = new URL(req.url).searchParams;
+  const p = parseParams(q);
   if (typeof p === "string") return bad(p);
+  const opts = { signal: req.signal, deadline: Date.now() + 270_000 };
+  // The page asks for a stream so it can show real progress; plain JSON stays for scripts.
+  if (q.get("stream") === "1") {
+    return streamJob(req.signal, (onProgress) => buildStatement(p, { ...opts, onProgress }));
+  }
   try {
-    return Response.json(await buildStatement(p));
+    return Response.json(await buildStatement(p, opts));
   } catch (e) {
     console.error(e);
     return bad(e instanceof Error ? e.message : "Something went wrong reading the chain.", 502);

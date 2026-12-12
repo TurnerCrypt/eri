@@ -11,12 +11,16 @@ import {
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
 import { KNOWN_MINTS, SOL_MINT } from "./mints";
-
-export const RPC_URL =
-  process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
+import { DEDICATED_RPC, RPC_RPS, RPC_URL, RpcBusyError, pacedFetch } from "./rpc";
+import type { Progress } from "./types";
 
 export function connection() {
-  return new Connection(RPC_URL, "confirmed");
+  // Our paced fetch handles refusals; web3.js's own retry would only add a second queue.
+  return new Connection(RPC_URL, {
+    commitment: "confirmed",
+    disableRetryOnRateLimit: true,
+    fetch: pacedFetch as unknown as typeof fetch,
+  });
 }
 
 /** Mainnet now carries version 1 transactions; the RPC rejects them unless we opt in. */
@@ -49,12 +53,14 @@ async function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function withRetry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, tries = 3): Promise<T> {
   let lastErr: unknown;
   for (let i = 0; i < tries; i++) {
     try {
       return await fn();
     } catch (e) {
+      // The RPC already waited out its refusals; asking again would only make it worse.
+      if (e instanceof RpcBusyError) throw e;
       lastErr = e;
       await sleep(400 * 2 ** i);
     }
@@ -62,17 +68,46 @@ async function withRetry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
   throw lastErr;
 }
 
+/** Run `fn` over `items`, at most `limit` at a time; the first failure stops the rest. */
+async function eachLimited<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
+  let next = 0;
+  let failed: { e: unknown } | null = null;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length && !failed) {
+        const item = items[next++];
+        try {
+          await fn(item);
+        } catch (e) {
+          failed ??= { e };
+        }
+      }
+    }),
+  );
+  if (failed) throw (failed as { e: unknown }).e;
+}
+
+export type ScanOptions = {
+  onProgress?: (p: Progress) => void;
+  /** Stop early when the person leaves the page. */
+  signal?: AbortSignal;
+  /** Give up (with a clear message) rather than be cut off by the server's time limit. */
+  deadline?: number;
+};
+
 /** All signatures touching `address` inside [from, to], newest first. */
 async function signaturesInRange(
   conn: Connection,
   address: PublicKey,
   from: number,
   to: number,
+  check: () => void,
   cap = 2000,
 ): Promise<ConfirmedSignatureInfo[]> {
   const out: ConfirmedSignatureInfo[] = [];
   let before: string | undefined;
   while (out.length < cap) {
+    check();
     const page = await withRetry(() =>
       conn.getSignaturesForAddress(address, { before, limit: 1000 }),
     );
@@ -180,6 +215,11 @@ export type ScanResult = {
   truncated: boolean;
 };
 
+// A scan covers a fixed past window, so its answer can't change: keep recent ones so
+// excluding a sender, or opening the verify page, doesn't re-read the whole wallet.
+const scanCache = new Map<string, { at: number; result: ScanResult }>();
+const CACHE_MS = 20 * 60 * 1000;
+
 /**
  * Every plain incoming payment to `wallet` between `from` and `to` (unix seconds).
  * A transaction counts as a payment only if the wallet gained something and lost nothing
@@ -190,73 +230,104 @@ export async function scanIncoming(
   from: number,
   to: number,
   extraMints: string[] = [],
+  opts: ScanOptions = {},
 ): Promise<ScanResult> {
+  const mints = [...new Set([...Object.keys(KNOWN_MINTS), ...extraMints])];
+  const cacheKey = [walletStr, from, to, [...new Set(extraMints)].sort().join(",")].join("|");
+  const hit = scanCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.result;
+
+  const report = opts.onProgress ?? (() => {});
+  const deadline = opts.deadline ?? Date.now() + 270_000;
+  const check = () => {
+    if (opts.signal?.aborted) throw new Error("Cancelled.");
+    if (Date.now() > deadline) {
+      throw new RpcBusyError(
+        "Solana answered too slowly to finish this statement in time. Try a shorter period, or try again in a few minutes.",
+      );
+    }
+  };
   const conn = connection();
   const wallet = new PublicKey(walletStr);
   const owner = wallet.toBase58();
-  const mints = [...new Set([...Object.keys(KNOWN_MINTS), ...extraMints])];
+  report({ phase: "accounts" });
   const addresses = await addressesToScan(conn, wallet, mints);
 
   const sigs = new Map<string, number>();
   let truncated = false;
-  for (const a of addresses) {
-    const list = await signaturesInRange(conn, a, from, to);
+  let listed = 0;
+  report({ phase: "history", done: 0, total: addresses.length });
+  await eachLimited(addresses, 3, async (a) => {
+    const list = await signaturesInRange(conn, a, from, to, check);
     if (list.length >= 2000) truncated = true;
     for (const s of list) sigs.set(s.signature, s.blockTime!);
-  }
+    report({ phase: "history", done: ++listed, total: addresses.length });
+  });
 
   const ordered = [...sigs.entries()].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
   const MAX_TX = Number(process.env.MAX_TRANSACTIONS || 600);
   if (ordered.length > MAX_TX) truncated = true;
   const toFetch = ordered.slice(-MAX_TX);
 
+  // Say so now, rather than after minutes of waiting, when the period is too busy to read in time.
+  // Solana's public server lets about 10 reads through, then pauses for 10 seconds.
+  const readRate = DEDICATED_RPC ? RPC_RPS : Math.min(RPC_RPS, 0.6);
+  const needSeconds = toFetch.length / readRate;
+  if (needSeconds > (deadline - Date.now()) / 1000) {
+    const days = Math.max(1, Math.floor(((to - from) / 86400) * (((deadline - Date.now()) / 1000) / needSeconds)));
+    throw new RpcBusyError(
+      `This wallet has ${toFetch.length.toLocaleString("en")} transactions in this period, more than Eri can read from ` +
+        `${DEDICATED_RPC ? "its Solana connection" : "Solana's free public server"} in one go. ` +
+        `Choose a shorter period (about ${days} days fits).`,
+    );
+  }
+
   const transfers: IncomingTransfer[] = [];
   let skippedSwaps = 0;
   let unreadable = 0;
-  const CONCURRENCY = Number(process.env.RPC_CONCURRENCY || 4);
-  for (let i = 0; i < toFetch.length; i += CONCURRENCY) {
-    const chunk = toFetch.slice(i, i + CONCURRENCY);
-    const txs = await Promise.all(
-      chunk.map(([sig]) =>
-        withRetry(() => conn.getParsedTransaction(sig, TX_OPTS)).catch(() => {
-          unreadable++;
-          return null;
-        }),
-      ),
-    );
-    txs.forEach((tx, j) => {
-      if (!tx?.meta || tx.meta.err) return;
-      const [signature, blockTime] = chunk[j];
-      const deltas = balanceDeltas(tx, owner);
-      const gains = [...deltas.entries()].filter(([mint, d]) =>
-        mint === SOL_MINT ? d.raw >= SOL_DUST_LAMPORTS : d.raw > 0n,
-      );
-      // Small SOL losses (rent for a new token account) don't make it a swap.
-      const losses = [...deltas.entries()].filter(([mint, d]) =>
-        mint === SOL_MINT ? d.raw <= -SOL_DUST_LAMPORTS : d.raw < 0n,
-      );
-      if (gains.length === 0) return;
-      if (losses.length > 0) {
-        skippedSwaps++;
-        return;
-      }
-      for (const [mint, d] of gains) {
-        transfers.push({
-          signature,
-          blockTime,
-          mint,
-          rawAmount: d.raw.toString(),
-          decimals: d.decimals,
-          amount: toDecimal(d.raw, d.decimals),
-          from: counterparty(tx, mint, owner),
-        });
-      }
+  let read = 0;
+  report({ phase: "reading", done: 0, total: toFetch.length });
+  await eachLimited(toFetch, Math.ceil(RPC_RPS) + 1, async ([signature, blockTime]) => {
+    check();
+    const tx = await withRetry(() => conn.getParsedTransaction(signature, TX_OPTS)).catch((e) => {
+      if (e instanceof RpcBusyError) throw e;
+      unreadable++;
+      return null;
     });
-  }
+    report({ phase: "reading", done: ++read, total: toFetch.length });
+    if (!tx?.meta || tx.meta.err) return;
+    const deltas = balanceDeltas(tx, owner);
+    const gains = [...deltas.entries()].filter(([mint, d]) =>
+      mint === SOL_MINT ? d.raw >= SOL_DUST_LAMPORTS : d.raw > 0n,
+    );
+    // Small SOL losses (rent for a new token account) don't make it a swap.
+    const losses = [...deltas.entries()].filter(([mint, d]) =>
+      mint === SOL_MINT ? d.raw <= -SOL_DUST_LAMPORTS : d.raw < 0n,
+    );
+    if (gains.length === 0) return;
+    if (losses.length > 0) {
+      skippedSwaps++;
+      return;
+    }
+    for (const [mint, d] of gains) {
+      transfers.push({
+        signature,
+        blockTime,
+        mint,
+        rawAmount: d.raw.toString(),
+        decimals: d.decimals,
+        amount: toDecimal(d.raw, d.decimals),
+        from: counterparty(tx, mint, owner),
+      });
+    }
+  });
 
   // A transaction we could not read would silently change the statement: fail loudly instead.
   if (unreadable > 0) throw new Error(`Could not read ${unreadable} transaction(s) from Solana. Try again, or use a dedicated RPC (SOLANA_RPC_URL).`);
-  return { transfers, scannedTransactions: toFetch.length, skippedSwaps, truncated };
+  const result = { transfers, scannedTransactions: toFetch.length, skippedSwaps, truncated };
+  scanCache.set(cacheKey, { at: Date.now(), result });
+  for (const [k, v] of scanCache) if (scanCache.size > 40 || Date.now() - v.at > CACHE_MS) scanCache.delete(k);
+  return result;
 }
 
 /** Read an anchor transaction: who signed it and what its memo says. */

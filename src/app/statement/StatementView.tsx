@@ -7,7 +7,10 @@ import { PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js"
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import QRCode from "qrcode";
+import { House, Wallet } from "@phosphor-icons/react/dist/ssr";
 import { StatementSheet, type AnchorInfo } from "@/components/StatementSheet";
+import { NO_PROGRESS, ScanProgress, nextProgress, type ProgressState } from "@/components/ScanProgress";
+import { readJob } from "@/lib/readJob";
 import { Wordmark } from "@/components/Mark";
 import { encodeMemo } from "@/lib/memo";
 import { short } from "@/lib/format";
@@ -34,8 +37,12 @@ export function StatementView() {
   const [anchoring, setAnchoring] = useState(false);
   const [anchorError, setAnchorError] = useState<string | null>(null);
   const [qr, setQr] = useState<{ sig: string; dataUrl: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [prog, setProg] = useState<{ tag: string; s: ProgressState }>({ tag: "", s: NO_PROGRESS });
 
   const key = `${wallet}|${from}|${to}|${x}`;
+  const tag = `${key}#${attempt}`;
+  const progress = prog.tag === tag ? prog.s : NO_PROGRESS;
   // A statement still answers the current URL if only its pinned period was added to it.
   const fits = (r: typeof result) =>
     !!r &&
@@ -66,23 +73,30 @@ export function StatementView() {
   const upToDate = fits(result);
   useEffect(() => {
     if (upToDate) return;
-    let live = true;
+    const ctrl = new AbortController();
     const params = new URLSearchParams({ wallet });
     if (from) params.set("from", from);
     if (to) params.set("to", to);
     if (x) params.set("x", x);
-    fetch(`/api/statement?${params}`)
-      .then(async (r) => {
-        const body = await r.json();
-        if (!r.ok) throw new Error(body.error || "Could not build the statement.");
-        if (live) setResult({ key, s: body as Statement });
-      })
-      .catch((e) => live && setResult({ key, error: e.message }));
-    return () => {
-      live = false;
-    };
+    params.set("stream", "1");
+    readJob<Statement>(
+      `/api/statement?${params}`,
+      (p) => setProg((cur) => ({ tag, s: nextProgress(cur.tag === tag ? cur.s : NO_PROGRESS, p) })),
+      ctrl.signal,
+    )
+      .then((body) => setResult({ key, s: body }))
+      .catch((e) => {
+        if (!ctrl.signal.aborted) setResult({ key, error: e.message || "Could not build the statement." });
+      });
+    // Leaving the page, or changing what's asked, stops the server reading.
+    return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, attempt]);
+
+  const retry = () => {
+    setResult(null);
+    setAttempt((a) => a + 1);
+  };
 
   // Pin the exact period into the URL so the statement can be rebuilt identically later.
   useEffect(() => {
@@ -173,21 +187,37 @@ export function StatementView() {
 
   return (
     <main className="min-h-screen px-4 py-6 sm:px-8">
-      <header className="no-print mx-auto mb-6 flex max-w-[1180px] items-center justify-between">
+      <header className="no-print mx-auto mb-6 flex max-w-[1180px] flex-wrap items-center justify-between gap-3">
         <Link href="/" aria-label="Eri home">
           <Wordmark className="text-naira" />
         </Link>
+        <nav aria-label="Statement" className="flex flex-wrap items-center gap-2">
+          <Link href="/" className="pill pill-line pill-sm pill-collapse">
+            <House size={18} weight="bold" aria-hidden="true" />
+            <span className="max-sm:sr-only">Home</span>
+          </Link>
+          <Link href="/#build" className="pill pill-ink pill-sm">
+            <Wallet size={18} weight="bold" aria-hidden="true" />
+            <span className="max-sm:hidden">Check another wallet</span>
+            <span className="sm:hidden">Another wallet</span>
+          </Link>
+        </nav>
       </header>
       <div className="mx-auto grid max-w-[1180px] gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div>
-          {loading && <Reading wallet={wallet} />}
+          {loading && <Reading wallet={wallet} progress={progress} />}
           {error && !loading && (
             <div className="mx-auto max-w-[560px] rounded-[24px] border border-alarm/40 bg-sheet p-8">
               <p className="font-semibold text-alarm">We couldn&rsquo;t build this statement</p>
               <p className="mt-2 text-[15px]">{error}</p>
-              <Link href="/" className="mt-4 inline-block underline underline-offset-4">
-                Start again
-              </Link>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <button type="button" onClick={retry} className="pill pill-ink pill-sm">
+                  Try again
+                </button>
+                <Link href="/#build" className="pill pill-line pill-sm">
+                  Check another wallet
+                </Link>
+              </div>
             </div>
           )}
           {s && !loading && !error && <StatementSheet s={s} holderName={name} anchor={anchor} />}
@@ -293,17 +323,15 @@ export function StatementView() {
   );
 }
 
-function Reading({ wallet }: { wallet: string }) {
+function Reading({ wallet, progress }: { wallet: string; progress: ProgressState }) {
   return (
-    <div className="field relative isolate mx-auto max-w-[860px] overflow-hidden rounded-[24px] px-8 py-16 text-white sm:px-12" role="status" aria-live="polite">
+    <div className="field relative isolate mx-auto max-w-[860px] overflow-hidden rounded-[24px] px-8 py-16 text-white sm:px-12">
       <div className="ribs absolute inset-0 -z-10" />
       <p className="display text-[clamp(28px,4vw,44px)]">Reading payments to {wallet ? short(wallet, 6) : "your wallet"} from Solana</p>
       <p className="mt-4 max-w-[48ch] text-[15px] leading-6 text-on-dark-soft">
-        Then pricing each one in naira at the hour it arrived. A busy wallet can take a minute.
+        Then pricing each one in naira at the hour it arrived. A busy wallet can take a few minutes.
       </p>
-      <div className="mt-10 h-1.5 overflow-hidden rounded-full bg-white/15">
-        <div className="h-full w-1/3 animate-pulse rounded-full bg-mint" />
-      </div>
+      <ScanProgress state={progress} />
     </div>
   );
 }

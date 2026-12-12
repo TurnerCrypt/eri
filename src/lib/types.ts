@@ -52,3 +52,11 @@ export type Verification = {
   reason?: string;
   statement: Statement | null;
 };
+
+/** Where a statement build has got to, streamed to the page while it works. */
+export type Progress =
+  | { phase: "accounts" }
+  | { phase: "history"; done: number; total: number }
+  | { phase: "reading"; done: number; total: number }
+  | { phase: "waiting"; seconds: number; source: "solana" | "coingecko" }
+  | { phase: "pricing" };

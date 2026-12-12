@@ -8,10 +8,10 @@ export default function Home() {
   return (
     <main className="page-grid min-h-screen">
       {/* ---------- Hero, framed ---------- */}
-      <div className="mx-auto max-w-[1320px] px-3 pt-3 sm:px-5 sm:pt-5">
+      <div className="mx-auto max-w-[1320px] px-4 pt-4 sm:px-5 sm:pt-5">
         <section
           id="start"
-          className="field relative isolate overflow-hidden rounded-[24px] text-white sm:rounded-[32px]"
+          className="field relative isolate overflow-hidden rounded-[24px] text-white [clip-path:inset(0_round_24px)] sm:rounded-[32px] sm:[clip-path:inset(0_round_32px)]"
           aria-labelledby="hero-title"
         >
           {loop && (
@@ -30,7 +30,7 @@ export default function Home() {
           <div className="grain absolute inset-0 -z-10" />
 
           {/* Nav */}
-          <nav className="flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6" aria-label="Main">
+          <nav className="flex items-center justify-between px-6 pt-6 sm:px-8" aria-label="Main">
             <Wordmark />
             <div className="hidden items-center gap-7 text-[15px] text-white/80 md:flex">
               <a href="#how" className="hover:text-white">
@@ -48,7 +48,7 @@ export default function Home() {
             </a>
           </nav>
 
-          <div className="grid min-h-[min(760px,calc(100svh-110px))] gap-10 px-5 pb-8 pt-10 sm:px-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6 lg:px-12 lg:pb-12">
+          <div className="grid min-h-[min(760px,calc(100svh-110px))] gap-10 px-6 pb-8 pt-10 sm:px-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-6 lg:px-12 lg:pb-12">
             {/* Words */}
             <div className="flex flex-col justify-end">
               <p className="rise glass inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-[13px] text-white/90">
@@ -76,7 +76,7 @@ export default function Home() {
 
             {/* The product, on glass */}
             <div className="relative flex items-center justify-center lg:justify-end">
-              <div className="pointer-events-none absolute -right-10 -top-2 h-[260px] w-[260px] sm:-right-6 lg:-top-8 lg:right-4 lg:h-[380px] lg:w-[380px]" aria-hidden="true">
+              <div className="pointer-events-none absolute -top-4 right-0 h-[210px] w-[210px] sm:-right-6 sm:-top-2 sm:h-[260px] sm:w-[260px] lg:-top-8 lg:right-4 lg:h-[380px] lg:w-[380px]" aria-hidden="true">
                 <Slot
                   file="hero-coin.png"
                   alt=""
@@ -84,7 +84,7 @@ export default function Home() {
                   fallback={<div className="rings float h-full w-full rounded-full" />}
                 />
               </div>
-              <div id="build" className="rise rise-3 relative z-20 mt-36 w-full max-w-[420px] scroll-mt-6 lg:mr-6 lg:mt-[230px]">
+              <div id="build" className="rise rise-3 relative z-20 mt-[196px] w-full max-w-[420px] sm:mt-36 scroll-mt-6 lg:mr-6 lg:mt-[230px]">
                 <StartForm />
               </div>
             </div>
@@ -112,7 +112,7 @@ export default function Home() {
       </section>
 
       {/* ---------- The check: dark band with a light beam ---------- */}
-      <div className="mx-auto max-w-[1320px] px-3 sm:px-5">
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-5">
         <section
           id="verify"
           className="beam relative isolate scroll-mt-6 overflow-hidden rounded-[24px] text-on-dark sm:rounded-[32px]"
@@ -137,7 +137,7 @@ export default function Home() {
       </div>
 
       {/* ---------- Who it's for ---------- */}
-      <section id="who" className="mx-auto max-w-[1320px] scroll-mt-6 px-3 py-24 sm:px-5 sm:py-32">
+      <section id="who" className="mx-auto max-w-[1320px] scroll-mt-6 px-4 py-24 sm:px-5 sm:py-32">
         <div className="relative isolate overflow-hidden rounded-[24px] sm:rounded-[32px]">
           <Slot
             file="lagos-dusk.jpg"

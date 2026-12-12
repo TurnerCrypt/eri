@@ -1,5 +1,6 @@
 import "server-only";
 import { KNOWN_MINTS } from "./mints";
+import { announceWait } from "./waits";
 
 /**
  * CoinGecko API client. The key stays on the server.
@@ -10,6 +11,7 @@ import { KNOWN_MINTS } from "./mints";
 const KEY = process.env.COINGECKO_API_KEY;
 const PLAN = (process.env.COINGECKO_PLAN || "pro").toLowerCase();
 const IS_PRO = !!KEY && PLAN === "pro";
+export const HAS_CG_KEY = !!KEY;
 
 const BASE = IS_PRO ? "https://pro-api.coingecko.com/api/v3" : "https://api.coingecko.com/api/v3";
 const ONCHAIN_BASE = IS_PRO
@@ -28,7 +30,9 @@ async function cg<T>(url: string, tries = 5): Promise<T | null> {
     if (res.ok) return (await res.json()) as T;
     if (res.status === 404) return null;
     if (res.status === 429 || res.status >= 500) {
-      await new Promise((r) => setTimeout(r, 1500 * 2 ** i));
+      const seconds = Math.min(30, Number(res.headers.get("retry-after")) || 2 * 2 ** i);
+      if (res.status === 429) announceWait("coingecko", seconds);
+      await new Promise((r) => setTimeout(r, seconds * 1000));
       continue;
     }
     throw new Error(`CoinGecko ${res.status} for ${url.replace(BASE, "").split("?")[0]}`);
@@ -79,13 +83,14 @@ const seriesCache = new Map<string, Series>();
 
 /**
  * Price history of a coin in NGN across [from, to] (unix seconds).
- * Fetched in 89-day windows so CoinGecko returns hourly points for the whole range.
+ * With a key, fetched in 89-day windows so CoinGecko returns hourly points for the whole
+ * range. Without one, a single call (daily points past 90 days) to stay inside the free limit.
  */
 export async function ngnSeries(coinId: string, from: number, to: number): Promise<Series> {
   const key = `${coinId}:${from}:${to}`;
   const hit = seriesCache.get(key);
   if (hit) return hit;
-  const WINDOW = 89 * 86400;
+  const WINDOW = KEY ? 89 * 86400 : Infinity;
   const out: Series = [];
   for (let start = from - 3600; start < to; start += WINDOW) {
     const end = Math.min(start + WINDOW, to + 3600);
@@ -115,11 +120,17 @@ export function nearest(series: Series, ms: number): [number, number] | null {
 }
 
 /** USD price of a long-tail token at a moment, from the hourly candle of its top Solana pool. */
+const poolCache = new Map<string, string | null>();
+
 export async function poolUsdPrice(mint: string, at: number) {
-  const pools = await cg<{ data?: { attributes?: { address?: string } }[] }>(
-    `${ONCHAIN_BASE}/networks/solana/tokens/${mint}/pools?page=1`,
-  );
-  const pool = pools?.data?.[0]?.attributes?.address;
+  let pool = poolCache.get(mint);
+  if (pool === undefined) {
+    const pools = await cg<{ data?: { attributes?: { address?: string } }[] }>(
+      `${ONCHAIN_BASE}/networks/solana/tokens/${mint}/pools?page=1`,
+    );
+    pool = pools?.data?.[0]?.attributes?.address ?? null;
+    poolCache.set(mint, pool);
+  }
   if (!pool) return null;
   const ohlcv = await cg<{ data?: { attributes?: { ohlcv_list?: number[][] } } }>(
     `${ONCHAIN_BASE}/networks/solana/pools/${pool}/ohlcv/hour?aggregate=1&limit=1&currency=usd&token=${mint}&before_timestamp=${at + 3600}`,
