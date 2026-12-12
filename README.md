@@ -5,7 +5,9 @@
 Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API × Solana), Consumer Apps track.
 
 > Live app: https://eri-ng.vercel.app  
-> Demo video: _add your video link_
+> Demo video (1 min): https://youtu.be/C-Fxs1eiUoQ
+
+[![Eri demo video: proof of crypto income, in naira](https://img.youtube.com/vi/C-Fxs1eiUoQ/hqdefault.jpg)](https://youtu.be/C-Fxs1eiUoQ)
 
 ## The problem
 
