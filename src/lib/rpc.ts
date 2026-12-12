@@ -12,8 +12,18 @@ export const DEDICATED_RPC = RPC_URL.replace(/\/+$/, "") !== PUBLIC_RPC;
 /** Requests per second, shared by every scan running in this server instance. */
 export const RPC_RPS = Math.max(0.2, Number(process.env.RPC_RPS) || (DEDICATED_RPC ? 8 : 2));
 
-/** Thrown when the RPC keeps refusing requests: the caller should stop, not retry. */
+/** Thrown when retrying can't help (the RPC keeps refusing, or is misconfigured): stop, don't retry. */
 export class RpcBusyError extends Error {}
+
+/** The RPC's host (and a short path like /fast), never its query or key. */
+function rpcLabel() {
+  try {
+    const u = new URL(RPC_URL);
+    return u.host + (u.pathname.length > 1 && u.pathname.length <= 12 ? u.pathname : "");
+  } catch {
+    return "an invalid URL";
+  }
+}
 
 const MAX_WAITS = 6;
 let nextSlot = 0;
@@ -55,6 +65,14 @@ export async function pacedFetch(input: RequestInfo | URL, init?: RequestInit): 
       if (attempt >= 3) throw e;
       await sleep(500 * 2 ** attempt);
       continue;
+    }
+    // A 4xx other than 429 means the address itself is wrong: say which one, without the key.
+    if (!res.ok && res.status !== 429 && res.status < 500) {
+      const text = (await res.text().catch(() => "")).trim().slice(0, 60);
+      throw new RpcBusyError(
+        `Eri's Solana connection (${rpcLabel()}) refused the request: ${res.status} ${text}. ` +
+          `SOLANA_RPC_URL must be a mainnet RPC address, like https://mainnet.helius-rpc.com/?api-key=…`,
+      );
     }
     let refused = res.status === 429;
     let body: string | null = null;
