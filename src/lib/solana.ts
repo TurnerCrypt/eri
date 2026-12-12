@@ -257,7 +257,9 @@ export async function scanIncoming(
   let truncated = false;
   let listed = 0;
   report({ phase: "history", done: 0, total: addresses.length });
-  await eachLimited(addresses, 3, async (a) => {
+  // Slow answers are covered by having more requests in flight; the pace still caps the rate.
+  const inFlight = DEDICATED_RPC ? Math.ceil(RPC_RPS) * 2 : 2;
+  await eachLimited(addresses, inFlight, async (a) => {
     const list = await signaturesInRange(conn, a, from, to, check);
     if (list.length >= 2000) truncated = true;
     for (const s of list) sigs.set(s.signature, s.blockTime!);
@@ -287,7 +289,7 @@ export async function scanIncoming(
   let unreadable = 0;
   let read = 0;
   report({ phase: "reading", done: 0, total: toFetch.length });
-  await eachLimited(toFetch, Math.ceil(RPC_RPS) + 1, async ([signature, blockTime]) => {
+  await eachLimited(toFetch, inFlight, async ([signature, blockTime]) => {
     check();
     const tx = await withRetry(() => conn.getParsedTransaction(signature, TX_OPTS)).catch((e) => {
       if (e instanceof RpcBusyError) throw e;
