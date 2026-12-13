@@ -1,4 +1,5 @@
 import { QrCode, Wallet } from "@phosphor-icons/react/dist/ssr";
+import { HeroLoop } from "@/components/HeroLoop";
 import { Wordmark } from "@/components/Mark";
 import { Slot, hasAsset } from "@/components/Slot";
 import { StartForm } from "./StartForm";
@@ -14,17 +15,7 @@ export default function Home() {
           className="field relative isolate overflow-hidden rounded-[24px] text-white [clip-path:inset(0_round_24px)] sm:rounded-[32px] sm:[clip-path:inset(0_round_32px)]"
           aria-labelledby="hero-title"
         >
-          {loop && (
-            <video
-              className="absolute inset-0 -z-10 h-full w-full object-cover opacity-55"
-              src="/images/hero-loop.mp4"
-              autoPlay
-              muted
-              loop
-              playsInline
-              aria-hidden="true"
-            />
-          )}
+          {loop && <HeroLoop />}
           <div className="ribs absolute inset-0 -z-10" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-naira-deep/75 via-naira-deep/25 to-transparent" />
           <div className="grain absolute inset-0 -z-10" />
