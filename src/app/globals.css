@@ -131,6 +131,18 @@ p {
   outline: 2px solid var(--stamp);
   outline-offset: 2px;
 }
+/* Text boxes show focus in their own border and a soft glow, not the ring, which every tap would draw. */
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  border-color: var(--naira);
+  box-shadow: 0 0 0 3px rgb(11 107 69 / 0.16);
+}
+.on-glass input:not([type="checkbox"]):not([type="radio"]):focus-visible {
+  border-color: rgb(255 255 255 / 0.6);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.12);
+}
 
 /* ---------- The green light field ---------- */
 .field {
