@@ -43,7 +43,7 @@ export default function Home() {
                 Who it&rsquo;s for
               </a>
             </div>
-            <a href="#build" className="pill pill-glass h-10 px-4 text-[14px]">
+            <a href="#build" className="pill pill-glass h-10 whitespace-nowrap px-4 text-[14px]">
               Build a statement
             </a>
           </nav>
