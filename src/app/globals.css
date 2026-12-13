@@ -130,15 +130,11 @@ p {
     radial-gradient(40% 40% at 55% 55%, rgb(47 143 99 / 0.55), transparent 70%),
     linear-gradient(160deg, var(--naira-field), var(--naira-deep));
 }
-/* The hero loop is scenery: never a play button over it, never a tap target. */
+/* The hero loop is scenery: no taps, no long-press image menu. */
 .hero-loop {
   pointer-events: none;
-}
-.hero-loop::-webkit-media-controls,
-.hero-loop::-webkit-media-controls-overlay-play-button,
-.hero-loop::-webkit-media-controls-start-playback-button {
-  display: none !important;
-  -webkit-appearance: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 /* Vertical ribbed glass, fading out to the right. */
 .ribs {

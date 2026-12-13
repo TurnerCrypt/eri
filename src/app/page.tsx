@@ -5,7 +5,7 @@ import { Slot, hasAsset } from "@/components/Slot";
 import { StartForm } from "./StartForm";
 
 export default function Home() {
-  const loop = hasAsset("hero-loop.mp4");
+  const loop = hasAsset("hero-loop.avif");
   return (
     <main className="page-grid min-h-screen">
       {/* ---------- Hero, framed ---------- */}

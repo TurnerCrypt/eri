@@ -35,9 +35,16 @@ Two things matter most: **deep brown skin**, and the **screen facing the camera*
 
 The first render came back on a fake checkerboard, and clear glass can't be cut out of one. If you want it, render it again on a flat `#06110C` background (JPG is fine) and the page can blend it in.
 
-## 5. Optional background loop: `hero-loop.mp4`
+## 5. Optional background loop: `hero-loop.avif`
 
-**Size:** 1920 × 1080, 8 to 10 seconds, seamless loop, no audio, under 4 MB.
+**Size:** 8 to 10 seconds, seamless loop, no audio. Render it as a video, then turn it into an animated AVIF, with a JPG of its first frame as the still:
+
+```
+ffmpeg -i loop.mp4 -an -vf "scale=960:-2:flags=lanczos,format=yuv420p" -c:v libaom-av1 -crf 40 -b:v 0 -cpu-used 6 -row-mt 1 -g 48 -loop 0 public/images/hero-loop.avif
+ffmpeg -i loop.mp4 -frames:v 1 -vf scale=960:-2 -q:v 5 public/images/hero-loop.jpg
+```
+
+It is an image, not a `<video>`, on purpose: phones block video autoplay in Low Power Mode and in in-app browsers, and draw a play button over it. An animated image plays as soon as it loads.
 
 > Abstract slow-moving green light drifting behind vertical ribbed glass, soft emerald and mint tones on deep green, gentle film grain, very slow and calm, seamless loop, no objects, no text.
 
