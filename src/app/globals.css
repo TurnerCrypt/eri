@@ -117,6 +117,16 @@ p {
   font-variation-settings: normal;
 }
 
+/* iPhones zoom the page into any text box set under 16px, and stay zoomed. On touch screens every
+   text box is 16px; unlayered, so it wins over a smaller text-[..] utility. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--stamp);
   outline-offset: 2px;

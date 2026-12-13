@@ -64,7 +64,7 @@ export function StartForm() {
           setTyped(e.target.value);
           setError(null);
         }}
-        placeholder="Connect above, or paste it here"
+        placeholder="Or paste it here"
         spellCheck={false}
         autoComplete="off"
         className={`${field} font-mono text-[13px]`}
