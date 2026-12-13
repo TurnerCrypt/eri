@@ -58,7 +58,7 @@ export function StatementSheet({
         <Guilloche seed={s.digest} className="absolute inset-0 h-full w-full text-guilloche/70" />
         <div className="relative">
           <p className="text-[14px] text-ink-soft">Total received</p>
-          <p className="wide figures mt-1 text-[clamp(36px,7vw,64px)] font-bold leading-none tracking-tight text-ink">
+          <p className="wide figures mt-1 text-[clamp(36px,7vw,64px)] font-medium leading-none tracking-tight text-ink">
             {fmtNgn(t.ngn)}
           </p>
           <p className="figures mt-3 text-[14px] text-ink-soft">
@@ -116,7 +116,7 @@ export function StatementSheet({
             </div>
           ))}
         </div>
-        <div className="figures mt-1 flex gap-1 text-[10px] text-ink-soft sm:gap-2 sm:text-[11px]">
+        <div className="figures mt-1 flex gap-1 text-[11px] text-ink-soft sm:gap-2">
           {t.months.map((m, i) => (
             // On a phone a long period labels every other month, so the labels fit.
             <span
@@ -131,7 +131,7 @@ export function StatementSheet({
 
       {/* Payments */}
       <section className="px-5 pt-8 sm:px-12">
-        <h2 className="text-[15px] font-semibold">Payments received</h2>
+        <h2 className="text-[15px] font-medium">Payments received</h2>
         <PaymentTable items={counted} />
         {counted.length === 0 && (
           <p className="py-6 text-[14px] text-ink-soft">No incoming payments were found in this period.</p>
@@ -176,7 +176,7 @@ export function StatementSheet({
               // eslint-disable-next-line @next/next/no-img-element
               <img src={anchor.qr} alt="QR code to verify this statement" width={132} height={132} />
             )}
-            <div className="stamp stamp-land wide px-3 py-1 text-center text-[13px] font-bold leading-5">
+            <div className="stamp stamp-land wide px-3 py-1 text-center text-[13px] font-medium leading-5">
               Anchored on Solana
               <br />
               <span className="figures text-[11px] font-medium">{anchor.at ? fmtDate(anchor.at) : "just now"}</span>
@@ -192,7 +192,7 @@ function PaymentTable({ items, muted }: { items: StatementItem[]; muted?: boolea
   if (items.length === 0) return null;
   return (
     <div className="overflow-x-auto">
-      <table className={`figures narrow mt-3 w-full text-[13.5px] ${muted ? "opacity-70" : ""}`}>
+      <table className={`figures narrow mt-3 w-full text-[13px] ${muted ? "opacity-70" : ""}`}>
         <thead>
           <tr className="border-b border-ink text-left text-ink-soft">
             <th className="py-2 pr-3 font-medium">Date (WAT)</th>

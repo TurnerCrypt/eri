@@ -63,13 +63,50 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Display type: regular weight, tight, large. */
+/*
+  The type scale. One family, two weights (400 body, 500 headings).
+  Text outside cards: 14 small, 16 body, 18 lead. Inside cards, 1px less: 13, 15.
+  Buttons sit 1px under the text around them. Tracking and line height tighten as size grows.
+*/
+h1,
+h2,
+h3,
+.display {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
 .display {
   font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 0.98;
   overflow-wrap: break-word;
   min-width: 0;
+}
+.t-hero {
+  font-size: clamp(48px, 6.4vw, 88px);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.t-section {
+  font-size: clamp(36px, 4.4vw, 56px);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.t-title {
+  font-size: clamp(30px, 4vw, 44px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.t-card {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.t-lead {
+  font-size: 18px;
+  letter-spacing: -0.005em;
+  line-height: 1.6;
 }
 .figures {
   font-variant-numeric: tabular-nums lining-nums;
@@ -150,6 +187,7 @@ body {
   height: 48px;
   padding: 0 1.4rem;
   border-radius: 999px;
+  font-size: 15px;
   font-weight: 500;
   transition: transform 160ms ease, background-color 160ms ease, opacity 160ms ease;
 }
@@ -173,6 +211,7 @@ body {
 .pill-sm {
   height: 44px;
   padding: 0 1.1rem;
+  font-size: 13px;
 }
 /* On phones an icon-and-label pill keeps only its icon (the label stays for screen readers). */
 @media (max-width: 639px) {
@@ -199,6 +238,7 @@ body {
 
 .wallet-adapter-button-trigger {
   font-family: inherit !important;
+  font-size: 14px !important;
   font-weight: 500 !important;
   height: 44px !important;
   border-radius: 999px !important;

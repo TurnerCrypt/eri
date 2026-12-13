@@ -49,11 +49,11 @@ export function StartForm() {
   return (
     <form onSubmit={submit} className="glass-deep on-glass rounded-[28px] p-6 text-white sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-[20px] font-medium tracking-tight">Make your statement</h2>
+        <h2 className="t-card">Make your statement</h2>
         <WalletMultiButton />
       </div>
 
-      <label htmlFor="wallet" className="mt-6 block text-[14px] text-white/80">
+      <label htmlFor="wallet" className="mt-6 block text-[13px] text-white/80">
         Solana wallet address
       </label>
       <input
@@ -78,7 +78,7 @@ export function StartForm() {
       )}
 
       <fieldset className="mt-5">
-        <legend className="text-[14px] text-white/80">Period</legend>
+        <legend className="text-[13px] text-white/80">Period</legend>
         <div className="mt-2 grid grid-cols-3 gap-2 rounded-[16px] bg-white/8 p-1">
           {PERIODS.map((p) => (
             <label
@@ -100,7 +100,7 @@ export function StartForm() {
         </div>
       </fieldset>
 
-      <button type="submit" disabled={going} className="pill pill-white mt-6 w-full disabled:opacity-70">
+      <button type="submit" disabled={going} className="pill pill-white mt-6 w-full text-[14px] disabled:opacity-70">
         {going ? "Opening your statement…" : "Build my statement"}
       </button>
     </form>

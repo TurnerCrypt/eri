@@ -208,7 +208,7 @@ export function StatementView() {
           {loading && <Reading wallet={wallet} progress={progress} />}
           {error && !loading && (
             <div className="mx-auto max-w-[560px] rounded-[24px] border border-alarm/40 bg-sheet p-8">
-              <p className="font-semibold text-alarm">We couldn&rsquo;t build this statement</p>
+              <p className="font-medium text-alarm">We couldn&rsquo;t build this statement</p>
               <p className="mt-2 text-[15px]">{error}</p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <button type="button" onClick={retry} className="pill pill-ink pill-sm">
@@ -226,7 +226,7 @@ export function StatementView() {
         {s && !loading && !error && (
           <aside className="no-print flex flex-col gap-7 rounded-[24px] border border-rule bg-sheet p-6 text-[14px] lg:sticky lg:top-6 lg:self-start">
             <section>
-              <label htmlFor="holder" className="font-semibold">
+              <label htmlFor="holder" className="font-medium">
                 Your name on the statement
               </label>
               <input
@@ -242,7 +242,7 @@ export function StatementView() {
 
             {senders.length > 0 && (
               <section>
-                <h2 className="font-semibold">Leave out your own wallets</h2>
+                <h2 className="font-medium">Leave out your own wallets</h2>
                 <p className="mt-1 text-[12px] text-ink-soft">
                   Moving your own money isn&rsquo;t income. Tick any sender that is you.
                 </p>
@@ -268,7 +268,7 @@ export function StatementView() {
             )}
 
             <section>
-              <h2 className="font-semibold">Make it verifiable</h2>
+              <h2 className="font-medium">Make it verifiable</h2>
               {anchor ? (
                 <p className="mt-1 text-[13px]">
                   Anchored. Anyone can scan the code on the statement to check it.{" "}
@@ -327,7 +327,7 @@ function Reading({ wallet, progress }: { wallet: string; progress: ProgressState
   return (
     <div className="field relative isolate mx-auto max-w-[860px] overflow-hidden rounded-[24px] px-8 py-16 text-white sm:px-12">
       <div className="ribs absolute inset-0 -z-10" />
-      <p className="display text-[clamp(28px,4vw,44px)]">Reading payments to {wallet ? short(wallet, 6) : "your wallet"} from Solana</p>
+      <p className="display t-title">Reading payments to {wallet ? short(wallet, 6) : "your wallet"} from Solana</p>
       <p className="mt-4 max-w-[48ch] text-[15px] leading-6 text-on-dark-soft">
         Then pricing each one in naira at the hour it arrived. A busy wallet can take a few minutes.
       </p>

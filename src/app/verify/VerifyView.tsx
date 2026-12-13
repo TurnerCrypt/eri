@@ -58,7 +58,7 @@ export function VerifyView() {
 
         {error && (
           <div className="mt-8 rounded-[24px] border border-alarm/40 bg-sheet p-8">
-            <p className="text-[20px] font-semibold text-alarm">Could not verify</p>
+            <p className="t-card text-alarm">Could not verify</p>
             <p className="mt-2">{error}</p>
             {tx && (
               <button type="button" onClick={() => window.location.reload()} className="pill pill-ink pill-sm mt-5">
@@ -75,7 +75,7 @@ export function VerifyView() {
               aria-live="polite"
             >
               <div>
-                <h1 className={`display text-[clamp(30px,4vw,44px)] ${v.match ? "" : "text-alarm"}`}>
+                <h1 className={`display t-title ${v.match ? "" : "text-alarm"}`}>
                   {v.match ? "This statement is genuine." : "This statement does not match the blockchain."}
                 </h1>
                 {v.match && v.statement ? (
@@ -94,7 +94,7 @@ export function VerifyView() {
                 </p>
               </div>
               {v.match && (
-                <div className="stamp stamp-land self-center bg-sheet px-4 py-2 text-center text-[16px] font-semibold leading-6">
+                <div className="stamp stamp-land self-center bg-sheet px-4 py-2 text-center text-[16px] font-medium leading-6">
                   Verified
                   <br />
                   <span className="text-[12px] font-medium">on Solana</span>
